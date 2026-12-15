@@ -1,5 +1,4 @@
-﻿using AutoMapper.QueryableExtensions;
-using CarWebApi.Models.Countries;
+﻿using CarWebApi.Models.Countries;
 using CarWebApi.Queries.Countries;
 using CarWebApi.Repositories.Interfaces;
 
@@ -8,20 +7,12 @@ namespace CarWebApi.CQRS.Queries.Countries;
 /// <summary>
 /// Обработчик запроса списка стран производителей
 /// </summary>
-public class GetCountryListQueryHandler(IUnitOfWorkCarApi unitOfWork, IMapper mapper)
+public class GetCountryListQueryHandler(ICountryRepository countries, IMapper mapper)
     : IRequestHandler<GetCountryListQuery, CountryList>
 {
-    public async Task<CountryList> Handle(GetCountryListQuery request,
-        CancellationToken cancellationToken)
+    public async Task<CountryList> Handle(GetCountryListQuery request, CancellationToken cancellationToken)
     {
-        var repository = unitOfWork.GetRepository<Country>();
-        var countriesEnumer = await repository.GetAllAsync(cancellationToken);
-
-        var countriesList = countriesEnumer
-            .AsQueryable()
-            .ProjectTo<CountryLookupDto>(mapper.ConfigurationProvider)
-            .ToList();
-
-        return new CountryList { Countries = countriesList };
+        var entities = await countries.GetAllAsync(cancellationToken);
+        return new CountryList { Countries = mapper.Map<List<CountryLookupDto>>(entities) };
     }
 }

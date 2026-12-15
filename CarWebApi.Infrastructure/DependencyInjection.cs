@@ -1,5 +1,4 @@
 ﻿using CarWebApi.Database;
-using CarWebApi.Models.Cars;
 using CarWebApi.Repositories;
 using CarWebApi.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
@@ -19,12 +18,9 @@ public static class DependencyInjection
             options.UseNpgsql(connectionStr);
         });
 
-        services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
         services.AddScoped<ICountryRepository, CountryRepository>();
         services.AddScoped<IBrandRepository, BrandRepository>();
         services.AddScoped<ICarRepository, CarRepository>();
-        services.AddScoped<IGenericRepository<Car>>(provider => provider.GetRequiredService<ICarRepository>());
-        services.AddScoped<IUnitOfWorkCarApi, UnitOfWork<CarApiDbContext>>();
 
         return services;
     }

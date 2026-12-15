@@ -7,13 +7,12 @@ namespace CarWebApi.CQRS.Queries.Brands;
 /// <summary>
 /// Обработчик запроса марки автомобиля
 /// </summary>
-public class GetBrandDetailsQueryHandler(IUnitOfWorkCarApi unitOfWork, IMapper mapper)
+public class GetBrandDetailsQueryHandler(IBrandRepository brands, IMapper mapper)
     : IRequestHandler<GetBrandDetailsQuery, BrandDetails>
 {
     public async Task<BrandDetails> Handle(GetBrandDetailsQuery request, CancellationToken cancellationToken)
     {
-        var repository = unitOfWork.GetRepository<Brand>();
-        var entity = await repository.GetByIdAsync(request.Id, cancellationToken);
+        var entity = await brands.GetByIdAsync(request.Id, cancellationToken);
         if (entity == null)
         {
             throw new NotFoundException(nameof(Brand), request.Id);

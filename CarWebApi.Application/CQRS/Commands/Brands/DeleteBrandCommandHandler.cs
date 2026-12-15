@@ -1,35 +1,22 @@
 ﻿using CarWebApi.Exceptions;
 using CarWebApi.Models.Brands;
-using CarWebApi.Repositories;
 using CarWebApi.Repositories.Interfaces;
 
 namespace CarWebApi.CQRS.Commands.Brands;
 
-    /// <summary>
-    /// Обработчик команды удаления марки автомобиля
-    /// </summary>
-    public class DeleteBrandCommandHandler(IUnitOfWorkCarApi unitOfWork) : IRequestHandler<DeleteBrandCommand>
+/// <summary>
+/// Обработчик команды удаления марки автомобиля
+/// </summary>
+public class DeleteBrandCommandHandler(IBrandRepository brands) : IRequestHandler<DeleteBrandCommand>
+{
+    public async Task Handle(DeleteBrandCommand request, CancellationToken cancellationToken)
     {
-        public async Task Handle(DeleteBrandCommand request, CancellationToken cancellationToken)
+        var entity = await brands.GetByIdAsync(request.Id, cancellationToken);
+        if (entity == null)
         {
-            var repository = unitOfWork.GetRepository<Brand>();
-            var entity = await repository.GetByIdAsync(request.Id, cancellationToken);
-            if (entity != null)
-            {
-                try
-                {
-                    await repository.DeleteAsync(entity, cancellationToken);
-                    await unitOfWork.CommitAsync(cancellationToken);
-                }
-                catch (Exception e)
-                {
-                    await unitOfWork.CommitAsync(cancellationToken);
-                    throw;
-                }
-            }
-            else
-            {
-                throw new NotFoundException(nameof(Brand), request.Id);
-            }
+            throw new NotFoundException(nameof(Brand), request.Id);
         }
+
+        await brands.DeleteAsync(entity, cancellationToken);
     }
+}
