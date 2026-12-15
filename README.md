@@ -1,6 +1,6 @@
-# Car Management API - .NET 8 Backend Application
+# Car Management API - .NET 10 Backend Application
 
-This is a robust REST API for managing car brands, models, and countries of origin. Built with .NET 8 and PostgreSQL, the application follows modern architectural patterns and provides comprehensive API documentation through Swagger UI.
+This is a robust REST API for managing car brands, models, and countries of origin. Built with .NET 10 and PostgreSQL, the application follows modern architectural patterns and provides comprehensive API documentation through Swagger UI.
 
 ## Features
 
@@ -17,9 +17,9 @@ This is a robust REST API for managing car brands, models, and countries of orig
 
 |Component |	Technology|
 |---|---|
-| Backend | Framework	.NET 8|
+| Backend | Framework	.NET 10|
 | Database	| PostgreSQL 16|
-| ORM	| Entity Framework Core 8|
+| ORM	| Entity Framework Core 10|
 | API Documentation	| Swagger|
 | Containerization	| Docker + Docker Compose|
 | Web Server	| Kestrel|
@@ -52,7 +52,7 @@ The application provides endpoints for managing three main resources:
 - DELETE /api/Country/{id} - Delete country
 
 ## Prerequisites
-- [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
+- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
 - [Docker Desktop](https://www.docker.com/products/docker-desktop)
 - [PostgreSQL (optional for local development)](https://www.postgresql.org/download/)
 

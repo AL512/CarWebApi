@@ -1,15 +1,17 @@
-﻿FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS base
+﻿FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
 WORKDIR /app
 EXPOSE 5050
 EXPOSE 7050
 
 # Генерация SSL сертификата
-FROM mcr.microsoft.com/dotnet/sdk:8.0 AS certs
-RUN dotnet dev-certs https -ep /https/aspnetapp.pfx -p 123
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS certs
+RUN mkdir -p /https \
+    && dotnet dev-certs https -ep /https/aspnetapp.pfx -p 123
 
-FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
+COPY ["Directory.Build.props", "Directory.Packages.props", "global.json", "./"]
 COPY ["CarWebApi/CarWebApi.csproj", "CarWebApi/"]
 RUN dotnet restore "CarWebApi/CarWebApi.csproj"
 COPY . .
