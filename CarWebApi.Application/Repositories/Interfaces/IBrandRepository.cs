@@ -1,12 +1,19 @@
 ﻿using CarWebApi.Models.Brands;
 
-namespace CarWebApi.Repositories.Interfaces
+namespace CarWebApi.Repositories.Interfaces;
+
+/// <summary>
+/// Репозиторий марок автомобилей
+/// </summary>
+public interface IBrandRepository
 {
-    /// <summary>
-    /// Интерфейс репозитория марок автомобилей
-    /// </summary>
-    public interface IBrandRepository : IGenericRepository<Brand>
-    {
-        //Дополнительная логика, связанная с этим типом репозитория.
-    }
+    Task<Brand?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<Brand>> GetAllAsync(CancellationToken cancellationToken = default);
+
+    Task AddAsync(Brand brand, CancellationToken cancellationToken = default);
+
+    Task UpdateAsync(Brand brand, CancellationToken cancellationToken = default);
+
+    Task DeleteAsync(Brand brand, CancellationToken cancellationToken = default);
 }

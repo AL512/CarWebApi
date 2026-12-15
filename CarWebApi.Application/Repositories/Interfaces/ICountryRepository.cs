@@ -1,12 +1,19 @@
 ﻿using CarWebApi.Models.Countries;
 
-namespace CarWebApi.Repositories.Interfaces
+namespace CarWebApi.Repositories.Interfaces;
+
+/// <summary>
+/// Репозиторий стран производителей
+/// </summary>
+public interface ICountryRepository
 {
-    /// <summary>
-    /// Интерфейс репозитория стран производителей
-    /// </summary>
-    public interface ICountryRepository : IGenericRepository<Country>
-    {
-        //Дополнительная логика, связанная с этим типом репозитория.
-    }
+    Task<Country?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<Country>> GetAllAsync(CancellationToken cancellationToken = default);
+
+    Task AddAsync(Country country, CancellationToken cancellationToken = default);
+
+    Task UpdateAsync(Country country, CancellationToken cancellationToken = default);
+
+    Task DeleteAsync(Country country, CancellationToken cancellationToken = default);
 }

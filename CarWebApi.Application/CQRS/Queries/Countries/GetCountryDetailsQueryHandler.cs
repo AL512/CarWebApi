@@ -7,14 +7,12 @@ namespace CarWebApi.CQRS.Queries.Countries;
 /// <summary>
 /// Обработчик детального запроса страны производителя
 /// </summary>
-public class GetCountryDetailsQueryHandler(IUnitOfWorkCarApi unitOfWork, IMapper mapper)
+public class GetCountryDetailsQueryHandler(ICountryRepository countries, IMapper mapper)
     : IRequestHandler<GetCountryDetailsQuery, CountryDetails>
 {
-    public async Task<CountryDetails> Handle(GetCountryDetailsQuery request,
-        CancellationToken cancellationToken)
+    public async Task<CountryDetails> Handle(GetCountryDetailsQuery request, CancellationToken cancellationToken)
     {
-        var repository = unitOfWork.GetRepository<Country>();
-        var entity = await repository.GetByIdAsync(request.Id, cancellationToken);
+        var entity = await countries.GetByIdAsync(request.Id, cancellationToken);
         if (entity == null)
         {
             throw new NotFoundException(nameof(Country), request.Id);
