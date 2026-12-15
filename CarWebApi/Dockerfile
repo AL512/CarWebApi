@@ -12,6 +12,8 @@ FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
 COPY ["Directory.Build.props", "Directory.Packages.props", "global.json", "./"]
+COPY ["CarWebApi.Application/CarWebApi.Application.csproj", "CarWebApi.Application/"]
+COPY ["CarWebApi.Infrastructure/CarWebApi.Infrastructure.csproj", "CarWebApi.Infrastructure/"]
 COPY ["CarWebApi/CarWebApi.csproj", "CarWebApi/"]
 RUN dotnet restore "CarWebApi/CarWebApi.csproj"
 COPY . .

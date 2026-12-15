@@ -1,5 +1,6 @@
 ﻿using CarWebApi.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace CarWebApi.Repositories;
 

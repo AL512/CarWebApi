@@ -1,7 +1,6 @@
 ﻿using AutoMapper.QueryableExtensions;
 using CarWebApi.Models.Brands;
 using CarWebApi.Repositories.Interfaces;
-using Microsoft.EntityFrameworkCore;
 
 namespace CarWebApi.CQRS.Queries.Brands;
 

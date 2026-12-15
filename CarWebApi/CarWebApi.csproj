@@ -12,27 +12,19 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\CarWebApi.Application\CarWebApi.Application.csproj" />
+    <ProjectReference Include="..\CarWebApi.Infrastructure\CarWebApi.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="AutoMapper" />
     <PackageReference Include="FluentValidation.AspNetCore" />
     <PackageReference Include="MediatR" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Proxies" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" >
-      <PrivateAssets>all</PrivateAssets>
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-    </PackageReference>
     <PackageReference Include="NLog" />
     <PackageReference Include="NLog.Targets.AtomicFile" />
     <PackageReference Include="NLog.Targets.ElasticSearch" />
     <PackageReference Include="NLog.Web.AspNetCore" />
-    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
     <PackageReference Include="Swashbuckle.AspNetCore" />
-    <PackageReference Include="System.Linq.Dynamic.Core" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Folder Include="Migrations\" />
   </ItemGroup>
 
   <ItemGroup>

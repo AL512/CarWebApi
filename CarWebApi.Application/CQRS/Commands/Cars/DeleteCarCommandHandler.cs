@@ -1,8 +1,6 @@
-﻿using CarWebApi.Database;
-using CarWebApi.Exceptions;
+﻿using CarWebApi.Exceptions;
 using CarWebApi.Models.Cars;
 using CarWebApi.Repositories.Interfaces;
-using Microsoft.EntityFrameworkCore;
 
 namespace CarWebApi.CQRS.Commands.Cars
 {

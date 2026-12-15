@@ -1,10 +1,12 @@
 using CarWebApi;
-using CarWebApi.Database;
+using CarWebApi.Behaviors;
+using CarWebApi.CQRS.Queries.Cars;
+using CarWebApi.Infrastructure;
 using CarWebApi.Mappings;
 using CarWebApi.Meddleware;
 using System.Reflection;
 using FluentValidation;
-using Microsoft.EntityFrameworkCore;
+using MediatR;
 using Microsoft.OpenApi.Any;
 using Microsoft.OpenApi.Models;
 using NLog;
@@ -34,14 +36,7 @@ public class Program
             builder.WebHost.ConfigureKestrel(options => { });
             builder.Services.AddControllers();
 
-            builder.Services.AddDbContext<CarApiDbContext>((serviceProvider, options) =>
-            {
-                var configuration = serviceProvider.GetRequiredService<IConfiguration>();
-                var connectionStr = configuration.GetSection("DatabaseConfig")["PostgreSQLConnection"];
-                options.UseNpgsql(connectionStr);
-            });
-
-            builder.Services.AddPersistence(builder.Configuration);
+            builder.Services.AddInfrastructure();
 
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen(options =>
@@ -67,13 +62,16 @@ public class Program
                 options.IncludeXmlComments(xmlPath);
             });
 
-            builder.Services.AddMediatR(cfg => { cfg.RegisterServicesFromAssembly(typeof(Program).Assembly); });
-            builder.Services.AddValidatorsFromAssembly(typeof(Program).Assembly);
+            builder.Services.AddMediatR(cfg =>
+            {
+                cfg.RegisterServicesFromAssembly(typeof(GetCarListQuery).Assembly);
+            });
+            builder.Services.AddValidatorsFromAssembly(typeof(GetCarListQuery).Assembly);
+            builder.Services.AddScoped(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
 
             builder.Services.AddAutoMapper(config =>
             {
-                config.AddProfile(new AssemblyMappingProfile(Assembly.GetExecutingAssembly()));
-                config.AddProfile(new AssemblyMappingProfile(typeof(CarApiDbContext).Assembly));
+                config.AddProfile(new AssemblyMappingProfile(typeof(AssemblyMappingProfile).Assembly));
             });
 
             var app = builder.Build();
@@ -92,12 +90,7 @@ public class Program
                 var serviceProvider = scope.ServiceProvider;
                 try
                 {
-                    var context = serviceProvider.GetRequiredService<CarApiDbContext>();
-                    if (context.Database.IsRelational())
-                    {
-                        context.Database.Migrate();
-                        DbInitializer.Initialize(context);
-                    }
+                    serviceProvider.ApplyDatabase();
                 }
                 catch (Exception ex)
                 {

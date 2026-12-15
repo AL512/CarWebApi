@@ -2,7 +2,6 @@
 using CarWebApi.Models.Countries;
 using CarWebApi.Queries.Countries;
 using CarWebApi.Repositories.Interfaces;
-using Microsoft.EntityFrameworkCore;
 
 namespace CarWebApi.CQRS.Queries.Countries;
 
