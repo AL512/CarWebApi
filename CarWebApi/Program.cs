@@ -1,7 +1,9 @@
 using CarWebApi;
 using CarWebApi.Database;
 using CarWebApi.Mappings;
+using CarWebApi.Meddleware;
 using System.Reflection;
+using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi.Any;
 using Microsoft.OpenApi.Models;
@@ -67,6 +69,7 @@ public static class Program
             });
 
             builder.Services.AddMediatR(cfg => { cfg.RegisterServicesFromAssembly(typeof(Program).Assembly); });
+            builder.Services.AddValidatorsFromAssembly(typeof(Program).Assembly);
 
             builder.Services.AddAutoMapper(config =>
             {
@@ -82,6 +85,8 @@ public static class Program
                 await next();
                 logger.Info($"Response: {context.Response.StatusCode}");
             });
+
+            app.UseCustomExceptionHandler();
 
             using (var scope = app.Services.CreateScope())
             {
@@ -103,7 +108,6 @@ public static class Program
 
             if (app.Environment.IsDevelopment())
             {
-                app.UseDeveloperExceptionPage();
                 app.UseSwagger();
                 app.UseSwaggerUI();
             }

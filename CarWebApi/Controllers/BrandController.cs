@@ -10,145 +10,84 @@ namespace CarWebApi.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/[controller]")]
-public class BrandController(IMapper mapper, ILogger<BrandController> logger) : ControllerMediator
+public class BrandController(IMapper mapper, IMediator mediator) : ControllerBase
 {
     /// <summary>
     /// Получить список марок автомобилей
     /// </summary>
     /// <returns>Список марок автомобилей</returns>
     /// <response code="200">Success</response>
-    /// <response code="401">если пользователь не авторизован</response>
     [HttpGet]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<ActionResult<BrandList>> Get()
     {
-        logger.LogInformation($"{nameof(Get)} is called");
-        var query = new GetBrandListQuery
-            { };
-
-        try
-        {
-            var vm = await Mediator.Send(query);
-            return Ok(vm);
-        }
-        catch (Exception ex)
-        {
-            logger.LogError($"{nameof(Get)} {ex.Message}");
-            return Problem(ex.Message);
-        }
+        var vm = await mediator.Send(new GetBrandListQuery());
+        return Ok(vm);
     }
-    
+
     /// <summary>
     /// Получить марку автомобиля по ИД
     /// </summary>
     /// <param name="id">ИД марки автомобиля</param>
     /// <returns>Марка автомобиля</returns>
     /// <response code="200">Success</response>
-    /// <response code="401">если пользователь не авторизован</response>
+    /// <response code="404">марка не найдена</response>
     [HttpGet("id")]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<BrandDetails>> Get(Guid id)
     {
-        logger.LogInformation($"{nameof(Get)} is called. ID: {id}");
-        var query = new GetBrandDetailsQuery
-        {
-            Id = id
-        };
-
-        try
-        {
-            var vm = await Mediator.Send(query);
-            return Ok(vm);
-        }
-        catch (Exception ex)
-        {
-            logger.LogError($"{nameof(Get)} {ex.Message}");
-            return Problem(ex.Message);
-        }
+        var vm = await mediator.Send(new GetBrandDetailsQuery { Id = id });
+        return Ok(vm);
     }
+
     /// <summary>
     /// Создать марку автомобиля
     /// </summary>
     /// <param name="createBrandDto">Модель данных марки автомобиля</param>
     /// <returns>ИД марки автомобиля</returns>
     /// <response code="201">Success</response>
-    /// <response code="401">если пользователь не авторизован</response>
+    /// <response code="400">данные не прошли проверку</response>
     [HttpPost]
     [ProducesResponseType(StatusCodes.Status201Created)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<Guid>> Create([FromBody] CreateBrandDto createBrandDto)
     {
-        logger.LogInformation($"{nameof(Create)} is called");
-
-        try
-        {
-            var command = mapper.Map<CreateBrandCommand>(createBrandDto);
-            var brandId = await Mediator.Send(command);
-            return Ok(brandId);
-        }
-        catch (Exception ex)
-        {
-            logger.LogError($"{nameof(Create)} {ex.Message}");
-            return Problem(ex.Message);
-        }
+        var command = mapper.Map<CreateBrandCommand>(createBrandDto);
+        var brandId = await mediator.Send(command);
+        return Ok(brandId);
     }
-    
+
     /// <summary>
     /// Обновить марку автомобиля
     /// </summary>
     /// <param name="updateBrandDto">Модель обновления марки автомобиля от клиента</param>
     /// <returns>Ничего не возвращаем</returns>
     /// <response code="204">Success</response>
-    /// <response code="401">если пользователь не авторизован</response>
+    /// <response code="400">данные не прошли проверку</response>
     [HttpPut]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> Update([FromBody] UpdateBrandDto updateBrandDto)
     {
-        logger.LogInformation($"{nameof(Update)} is called. ID: {updateBrandDto.Id}");
-        try
-        {
-            var command = mapper.Map<UpdateBrandCommand>(updateBrandDto);
-            await Mediator.Send(command);
-            return NoContent();
-        }
-        catch (Exception ex)
-        {
-            logger.LogError($"{nameof(Update)} {ex.Message}");
-            return Problem(ex.Message);
-        }
-    } 
-    
+        var command = mapper.Map<UpdateBrandCommand>(updateBrandDto);
+        await mediator.Send(command);
+        return NoContent();
+    }
+
     /// <summary>
     /// Удалить марку автомобиля
     /// </summary>
     /// <param name="id">ИД марки автомобиля</param>
     /// <returns>Ничего не возвращаем</returns>
     /// <response code="204">Success</response>
-    /// <response code="401">если пользователь не авторизован</response>
-
+    /// <response code="404">марка не найдена</response>
     [HttpDelete("{id}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Delete(Guid id)
     {
-        logger.LogInformation($"{nameof(Delete)} is called. ID: {id}");
-        var command = new DeleteBrandCommand
-        {
-            Id = id
-        };
-
-        try
-        {
-            await Mediator.Send(command);
-            return NoContent();
-        }
-        catch (Exception ex)
-        {
-            logger.LogError($"{nameof(Delete)} {ex.Message}");
-            return Problem(ex.Message);
-        }
+        await mediator.Send(new DeleteBrandCommand { Id = id });
+        return NoContent();
     }
 }

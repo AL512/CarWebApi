@@ -14,33 +14,19 @@ namespace CarWebApi.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/[controller]")]
-// [ApiExplorerSettings(GroupName = "Car")]
-public class CarController(IMapper mapper, ILogger<CarController> logger) : ControllerMediator
+public class CarController(IMapper mapper, IMediator mediator) : ControllerBase
 {
     /// <summary>
     /// Получить список автомобилей
     /// </summary>
     /// <returns>Список автомобилей</returns>
     /// <response code="200">Success</response>
-    /// <response code="401">если пользователь не авторизован</response>
     [HttpGet]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<ActionResult<CarList>> Get()
     {
-        logger.LogInformation($"{nameof(Get)} is called");
-        var query = new GetCarListQuery
-            { };
-        try
-        {
-            var vm = await Mediator.Send(query);
-            return Ok(vm);
-        }
-        catch (Exception ex)
-        {
-            logger.LogError($"{nameof(Get)} {ex.Message}");
-            return Problem(ex.Message);
-        }
+        var vm = await mediator.Send(new GetCarListQuery());
+        return Ok(vm);
     }
 
     /// <summary>
@@ -48,30 +34,18 @@ public class CarController(IMapper mapper, ILogger<CarController> logger) : Cont
     /// </summary>
     /// <returns>Список автомобилей с фильтром по мощности двигателя</returns>
     /// <response code="200">Success</response>
-    /// <response code="401">если пользователь не авторизован</response>
     [HttpPost("powerQuery")]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<ActionResult<PagedRequest<CarLookupWithPowerDto>>> GetWithPower(GetWithPowerQuery powerQuery)
     {
-        logger.LogInformation($"{nameof(GetWithPower)} is called");
-
         var query = new GetCarListPagedWithPowerQuery()
         {
             Filter = new CarFilterParams().WithPower(powerQuery.minPower, powerQuery.maxPower),
             Pagination = powerQuery.paginationParams,
             Sort = new SortParams() { SortBy = powerQuery.sort }
         };
-        try
-        {
-            var vm = await Mediator.Send(query);
-            return Ok(vm);
-        }
-        catch (Exception ex)
-        {
-            logger.LogError($"{nameof(GetWithPower)} {ex.Message}");
-            return Problem(ex.Message);
-        }
+        var vm = await mediator.Send(query);
+        return Ok(vm);
     }
 
     /// <summary>
@@ -79,30 +53,18 @@ public class CarController(IMapper mapper, ILogger<CarController> logger) : Cont
     /// </summary>
     /// <returns>Список автомобилей с фильтром по стоимости</returns>
     /// <response code="200">Success</response>
-    /// <response code="401">если пользователь не авторизован</response>
     [HttpPost("priceQuery")]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<ActionResult<PagedRequest<CarLookupWithPriceDto>>> GetWithPrice(GetWithPriceQuery priceQuery)
     {
-        logger.LogInformation($"{nameof(GetWithPrice)} is called");
         var query = new GetCarListPagedWithPriceQuery()
         {
             Filter = new CarFilterParams().WithPrice(priceQuery.minPrice, priceQuery.maxPrice),
             Pagination = priceQuery.paginationParams,
             Sort = new SortParams() { SortBy = priceQuery.sort }
         };
-
-        try
-        {
-            var vm = await Mediator.Send(query);
-            return Ok(vm);
-        }
-        catch (Exception ex)
-        {
-            logger.LogError($"{nameof(GetWithPrice)} {ex.Message}");
-            return Problem(ex.Message);
-        }
+        var vm = await mediator.Send(query);
+        return Ok(vm);
     }
 
     /// <summary>
@@ -110,14 +72,11 @@ public class CarController(IMapper mapper, ILogger<CarController> logger) : Cont
     /// </summary>
     /// <returns>Список автомобилей с фильтром по стоимости и мощности двигателя</returns>
     /// <response code="200">Success</response>
-    /// <response code="401">если пользователь не авторизован</response>
     [HttpPost("detailsQuery")]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<ActionResult<PagedRequest<CarLookupWithDetailsDto>>> GetWithDetails(
         GetWithDetailsQuery detailsQuery)
     {
-        logger.LogInformation($"{nameof(GetWithDetails)} is called");
         var query = new GetCarListPagedWithDetailsQuery()
         {
             Filter = new CarFilterParams().WithCustomFilter(car =>
@@ -129,17 +88,8 @@ public class CarController(IMapper mapper, ILogger<CarController> logger) : Cont
             Pagination = detailsQuery.paginationParams,
             Sort = new SortParams() { SortBy = detailsQuery.sort }
         };
-
-        try
-        {
-            var vm = await Mediator.Send(query);
-            return Ok(vm);
-        }
-        catch (Exception ex)
-        {
-            logger.LogError($"{nameof(GetWithDetails)} {ex.Message}");
-            return Problem(ex.Message);
-        }
+        var vm = await mediator.Send(query);
+        return Ok(vm);
     }
 
     /// <summary>
@@ -148,28 +98,14 @@ public class CarController(IMapper mapper, ILogger<CarController> logger) : Cont
     /// <param name="id">ИД автомобиля</param>
     /// <returns>автомобиль</returns>
     /// <response code="200">Success</response>
-    /// <response code="401">если пользователь не авторизован</response>
+    /// <response code="404">автомобиль не найден</response>
     [HttpGet("id")]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<CarDetails>> Get(Guid id)
     {
-        logger.LogInformation($"{nameof(Get)} is called. ID: {id}");
-        var query = new GetCarDetailsQuery
-        {
-            Id = id
-        };
-
-        try
-        {
-            var vm = await Mediator.Send(query);
-            return Ok(vm);
-        }
-        catch (Exception ex)
-        {
-            logger.LogError($"{nameof(Get)} {ex.Message}");
-            return Problem(ex.Message);
-        }
+        var vm = await mediator.Send(new GetCarDetailsQuery { Id = id });
+        return Ok(vm);
     }
 
     /// <summary>
@@ -178,81 +114,47 @@ public class CarController(IMapper mapper, ILogger<CarController> logger) : Cont
     /// <param name="createCarDto">Модель данных автомобиля</param>
     /// <returns>ИД автомобиля</returns>
     /// <response code="201">Success</response>
-    /// <response code="401">если пользователь не авторизован</response>
+    /// <response code="400">данные не прошли проверку</response>
     [HttpPost]
     [ProducesResponseType(StatusCodes.Status201Created)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<Guid>> Create([FromBody] CreateCarDto createCarDto)
     {
-        logger.LogInformation($"{nameof(Create)} is called");
-        
-        try
-        {
-            var command = mapper.Map<CreateCarCommand>(createCarDto);
-            var carId = await Mediator.Send(command);
-            return Ok(carId);
-        }
-        catch (Exception ex)
-        {
-            logger.LogError($"{nameof(Create)} {ex.Message}");
-            return Problem(ex.Message);
-        }
+        var command = mapper.Map<CreateCarCommand>(createCarDto);
+        var carId = await mediator.Send(command);
+        return Ok(carId);
     }
-    
+
     /// <summary>
     /// Обновить автомобиль
     /// </summary>
     /// <param name="updateCarDto">Модель обновления автомобиля от клиента</param>
     /// <returns>Ничего не возвращаем</returns>
     /// <response code="204">Success</response>
-    /// <response code="401">если пользователь не авторизован</response>
+    /// <response code="400">данные не прошли проверку</response>
     [HttpPut]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> Update([FromBody] UpdateCarDto updateCarDto)
     {
-        logger.LogInformation($"{nameof(Update)} is called. ID: {updateCarDto.Id}");
-
-        try
-        {
-            var command = mapper.Map<UpdateCarCommand>(updateCarDto);
-            await Mediator.Send(command);
-            return NoContent();
-        }
-        catch (Exception ex)
-        {
-            logger.LogError($"{nameof(Update)} {ex.Message}");
-            return Problem(ex.Message);
-        }
+        var command = mapper.Map<UpdateCarCommand>(updateCarDto);
+        await mediator.Send(command);
+        return NoContent();
     }
-    
+
     /// <summary>
     /// Удалить автомобиль
     /// </summary>
     /// <param name="id">ИД автомобиля</param>
     /// <returns>Ничего не возвращаем</returns>
     /// <response code="204">Success</response>
-    /// <response code="401">если пользователь не авторизован</response>
+    /// <response code="404">автомобиль не найден</response>
     [HttpDelete("{id}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Delete(Guid id)
     {
-        logger.LogInformation($"{nameof(Delete)} is called. ID: {id}");
-        var command = new DeleteCarCommand
-        {
-            Id = id
-        };
-
-        try
-        {
-            await Mediator.Send(command);
-            return NoContent();
-        }
-        catch (Exception ex)
-        {
-            logger.LogError($"{nameof(Delete)} {ex.Message}");
-            return Problem(ex.Message);
-        }
+        await mediator.Send(new DeleteCarCommand { Id = id });
+        return NoContent();
     }
 }
