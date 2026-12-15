@@ -5,14 +5,14 @@ using CarWebApi.Infrastructure;
 using CarWebApi.Mappings;
 using CarWebApi.Meddleware;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using FluentValidation;
 using MediatR;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.OpenApi.Any;
 using Microsoft.OpenApi.Models;
 using NLog;
 using NLog.Web;
-
-using static CarWebApi.Extensions.StringExtensions;
 
 namespace CarWebApi;
 
@@ -21,7 +21,6 @@ public class Program
     public static async Task Main(string[] args)
     {
 
-        CopySettingFiles();
         var logger = GetLogger();
 
         try
@@ -90,11 +89,12 @@ public class Program
                 var serviceProvider = scope.ServiceProvider;
                 try
                 {
-                    serviceProvider.ApplyDatabase();
+                    serviceProvider.ApplyDatabase(app.Configuration);
                 }
                 catch (Exception ex)
                 {
-                    logger.Fatal(ex, ex.Message);
+                    logger.Fatal(ex, "Database migration failed");
+                    throw;
                 }
             }
 
@@ -106,12 +106,22 @@ public class Program
 
             if (!app.Environment.IsEnvironment("Testing"))
             {
-                app.UseHttpsRedirection();
+                app.UseWhen(
+                    context => !context.Request.Path.StartsWithSegments("/health"),
+                    branch => branch.UseHttpsRedirection());
             }
 
             app.UseAuthorization();
 
             app.MapControllers();
+            app.MapHealthChecks("/health/live", new HealthCheckOptions
+            {
+                Predicate = _ => false
+            });
+            app.MapHealthChecks("/health/ready", new HealthCheckOptions
+            {
+                Predicate = check => check.Tags.Contains("ready")
+            });
             app.MapGet("/", () => Results.Redirect("/swagger/index.html"));
             app.Run();
         }
@@ -126,70 +136,15 @@ public class Program
         }
     }
     
-    static void CopySettingFiles()
-    {
-        try
-        {
-            CopySettingFilesCore();
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-        }
-    }
-
-    static void CopySettingFilesCore()
-    {
-        if (!File.Exists(AppSettingsCommonAppPath))
-        {
-            Directory.CreateDirectory(Path.GetDirectoryName(AppSettingsCommonAppPath)!);
-            File.Copy(AppSettingsBaseDirectoryPath, AppSettingsCommonAppPath);
-        }
-        else
-        {
-            var localConfig = new ConfigurationBuilder();
-            localConfig.AddJsonFile("appsettings.json", true, true);
-            localConfig.AddJsonFile(AppSettingsCommonAppPath, true, true);
-            localConfig.AddEnvironmentVariables();
-            var configurationRoot = localConfig.Build();
-            var configurationVersion = configurationRoot.GetSection("ConfigVersion").Value;
-
-            if (string.IsNullOrEmpty(configurationVersion) || !Equals(configurationVersion, ConfigVersion))
-            {
-                BackupFile(AppSettingsCommonAppPath);
-                Directory.CreateDirectory(Path.GetDirectoryName(AppSettingsCommonAppPath)!);
-                File.Copy(AppSettingsBaseDirectoryPath, AppSettingsCommonAppPath);
-            }
-        }
-
-        if (!File.Exists(NlogSettingsPath))
-        {
-            Directory.CreateDirectory(Path.GetDirectoryName(NlogSettingsPath)!);
-            File.Copy(NLogСonfigBaseDirectoryPath, NlogSettingsPath);
-        }
-    }
-    
     static Logger GetLogger()
     {
-        var logger = File.Exists(NlogSettingsPath)
-            ? LogManager.Setup().LoadConfigurationFromFile(NlogSettingsPath).GetCurrentClassLogger()
-            : LogManager.Setup().RegisterNLogWeb().GetCurrentClassLogger();
-        LogManager.Configuration.Variables["IsLinusOs"] = IsLinusOs.ToString();
+        var logger = LogManager.Setup().RegisterNLogWeb().GetCurrentClassLogger();
+        if (LogManager.Configuration != null)
+        {
+            LogManager.Configuration.Variables["IsLinusOs"] =
+                RuntimeInformation.IsOSPlatform(OSPlatform.Linux).ToString();
+        }
 
         return logger;
-    }
-    
-    static void BackupFile(string file)
-    {
-        string BackupFilePrefix = "bkp.";
-        var fileName = Path.GetFileName(file);
-        var directoryName = Path.GetDirectoryName(file);
-        var count = 1;
-        string backupFileName;
-        do
-        {
-            backupFileName = Path.Combine(directoryName, $"{BackupFilePrefix}{fileName} ({count++})");
-        } while (File.Exists(backupFileName));
-
-        File.Move(file, backupFileName);
     }
 }

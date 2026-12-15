@@ -6,6 +6,7 @@ namespace CarWebApi.Tests;
 public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
     private const string ConnectionStringVariable = "DatabaseConfig__PostgreSQLConnection";
+    private const string ApplyMigrationsVariable = "Database__ApplyMigrations";
 
     private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:16").Build();
 
@@ -15,6 +16,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     {
         await _postgres.StartAsync();
         Environment.SetEnvironmentVariable(ConnectionStringVariable, _postgres.GetConnectionString());
+        Environment.SetEnvironmentVariable(ApplyMigrationsVariable, "true");
     }
 
     public override async ValueTask DisposeAsync()
@@ -25,6 +27,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         }
 
         Environment.SetEnvironmentVariable(ConnectionStringVariable, null);
+        Environment.SetEnvironmentVariable(ApplyMigrationsVariable, null);
         await _postgres.DisposeAsync();
         await base.DisposeAsync();
     }

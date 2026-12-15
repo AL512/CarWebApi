@@ -22,16 +22,27 @@ public static class DependencyInjection
         services.AddScoped<IBrandRepository, BrandRepository>();
         services.AddScoped<ICarRepository, CarRepository>();
 
+        services.AddHealthChecks()
+            .AddDbContextCheck<CarApiDbContext>(tags: ["ready"]);
+
         return services;
     }
 
-    public static void ApplyDatabase(this IServiceProvider services)
+    public static void ApplyDatabase(this IServiceProvider services, IConfiguration configuration)
     {
-        var context = services.GetRequiredService<CarApiDbContext>();
-        if (context.Database.IsRelational())
+        if (!IsMigrationEnabled(configuration))
         {
-            context.Database.Migrate();
-            DbInitializer.Initialize(context);
+            return;
         }
+
+        var context = services.GetRequiredService<CarApiDbContext>();
+        context.Database.Migrate();
+        DbInitializer.Initialize(context);
+    }
+
+    private static bool IsMigrationEnabled(IConfiguration configuration)
+    {
+        var value = configuration["Database:ApplyMigrations"];
+        return bool.TryParse(value, out var apply) && apply;
     }
 }
