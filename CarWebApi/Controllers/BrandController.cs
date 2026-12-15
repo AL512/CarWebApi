@@ -1,6 +1,8 @@
-﻿using CarWebApi.CQRS.Commands.Brands;
+﻿using AutoMapper;
+using CarWebApi.CQRS.Commands.Brands;
 using CarWebApi.CQRS.Queries.Brands;
 using CarWebApi.Models.Brands;
+using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CarWebApi.Controllers;
