@@ -56,7 +56,7 @@ public class CountriesController(IMapper mapper, IMediator mediator) : Controlle
     {
         var command = mapper.Map<CreateCountryCommand>(createCountryDto);
         var countryId = await mediator.Send(command);
-        return Ok(countryId);
+        return Created($"/api/countries/{countryId}", countryId);
     }
 
     /// <summary>

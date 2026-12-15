@@ -10,3 +10,5 @@
 /CarWebApi/CarWebApi.db
 /CarWebApi/CarWebApi.db-shm
 /CarWebApi/CarWebApi.db-wal
+/tests/CarWebApi.Tests/bin
+/tests/CarWebApi.Tests/obj

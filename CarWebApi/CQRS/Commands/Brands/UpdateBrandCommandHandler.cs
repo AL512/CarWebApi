@@ -20,7 +20,7 @@ public class UpdateBrandCommandHandler(IUnitOfWorkCarApi unitOfWork) : IRequestH
                 entity.Name = request.Name;
                 entity.CountryId = request.CountryId;
                 entity.Country = request.Country;
-                entity.ModifiedDate = DateTime.Now;
+                entity.ModifiedDate = DateTime.UtcNow;
                 
                 await repository.UpdateAsync(entity, cancellationToken);
                 await unitOfWork.CommitAsync(cancellationToken);

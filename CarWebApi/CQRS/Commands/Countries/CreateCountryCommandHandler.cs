@@ -15,7 +15,7 @@ public class CreateCountryCommandHandler(IUnitOfWorkCarApi unitOfWork) : IReques
         {
             Id = Guid.NewGuid(),
             Name = request.Name,
-            CreationDate = DateTime.Now,
+            CreationDate = DateTime.UtcNow,
             ModifiedDate = null,
         };
 

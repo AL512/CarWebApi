@@ -3,4 +3,7 @@
   &lt;Assembly Path="C:\Users\User\.nuget\packages\automapper\14.0.0\lib\net8.0\AutoMapper.dll" /&gt;&#xD;
 &lt;/AssemblyExplorer&gt;</s:String>
 	<s:Boolean x:Key="/Default/Environment/InlayHints/GeneralInlayHintsOptions/EnableInlayHints/@EntryValue">False</s:Boolean>
+	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=2de05f4d_002D1883_002D41f2_002Daa5c_002D6beadde061a3/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" IsActive="True" Name="All tests from &amp;lt;tests&amp;gt;\&amp;lt;CarWebApi.Tests&amp;gt;" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;&#xD;
+  &lt;Project Location="H:\GitHabRepos\CarWebApi\tests\CarWebApi.Tests" Presentation="&amp;lt;tests&amp;gt;\&amp;lt;CarWebApi.Tests&amp;gt;" /&gt;&#xD;
+&lt;/SessionState&gt;</s:String>
 	</wpf:ResourceDictionary>

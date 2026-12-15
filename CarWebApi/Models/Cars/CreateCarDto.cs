@@ -1,7 +1,6 @@
 ﻿using CarWebApi.CQRS.Commands.Cars;
 using CarWebApi.Mappings;
 using CarWebApi.Models.Brands;
-using System.ComponentModel.DataAnnotations;
 
 namespace CarWebApi.Models.Cars
 {
@@ -13,7 +12,6 @@ namespace CarWebApi.Models.Cars
         /// <summary>
         /// Название
         /// </summary>
-        [Required]
         public string Name { get; set; }
         /// <summary>
         /// Мощность двигателя

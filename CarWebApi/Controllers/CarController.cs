@@ -55,7 +55,7 @@ public class CarController(IMapper mapper, IMediator mediator) : ControllerBase
     {
         var command = mapper.Map<CreateCarCommand>(createCarDto);
         var carId = await mediator.Send(command);
-        return Ok(carId);
+        return Created($"/api/cars/{carId}", carId);
     }
 
     /// <summary>

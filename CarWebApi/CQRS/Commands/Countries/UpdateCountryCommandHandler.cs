@@ -17,7 +17,7 @@ public class UpdateCountryCommandHandler(IUnitOfWorkCarApi unitOfWork) : IReques
             try
             {
                 entity.Name = request.Name;
-                entity.ModifiedDate = DateTime.Now;
+                entity.ModifiedDate = DateTime.UtcNow;
 
                 await repository.UpdateAsync(entity, cancellationToken);
                 await unitOfWork.CommitAsync(cancellationToken);
