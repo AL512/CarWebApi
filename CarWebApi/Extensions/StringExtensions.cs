@@ -34,7 +34,7 @@ public static class StringExtensions
     public static readonly string AppSettingsCommonAppPath =
         IsLinusOs
             ? Path.Combine(LinuxSettingsPath, AppSettingsFile)
-            : Path.Combine(CommonApplicationDataPath, "ScadaServer", "Cfg", AppSettingsFile);
+            : Path.Combine(CommonApplicationDataPath, "CarWebApi", "Cfg", AppSettingsFile);
     
     public static readonly string NlogSettingsPath =
         IsLinusOs
