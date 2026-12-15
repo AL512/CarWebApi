@@ -11,6 +11,8 @@ public class GenericRepository<TEntity> : IGenericRepository<TEntity> where TEnt
 {
     protected readonly DbSet<TEntity> _dbSet;
 
+    protected virtual IQueryable<TEntity> Query() => _dbSet.AsNoTracking();
+
     public GenericRepository(CarApiDbContext context)
     {
         _dbSet = context.Set<TEntity>();
@@ -31,7 +33,7 @@ public class GenericRepository<TEntity> : IGenericRepository<TEntity> where TEnt
         FilterParams<TEntity>? filter,
         CancellationToken cancellationToken = default)
     {
-        var query = _dbSet.AsNoTracking().AsQueryable();
+        var query = Query();
 
         var filtered = query?.Filter(filter);
         int totalCount = await filtered?.CountAsync(cancellationToken)!;
