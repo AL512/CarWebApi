@@ -28,28 +28,25 @@ This is a robust REST API for managing car brands, models, and countries of orig
 The application provides endpoints for managing three main resources:
 
 ### Cars
-- GET /api/Car - Get list of cars
-- GET /api/Car/{id} - Get car details
-- POST /api/Car/powerQuery - Get a list of cars filtered by engine power
-- POST /api/Car/priceQuery - Get a list of cars filtered by price
-- POST /api/Car/detailsQuery - Get a list of cars filtered by engine power and price
-- POST /api/Car - Create new car
-- PUT /api/Car - Update existing car
-- DELETE /api/Car/{id} - Delete car
+- GET /api/cars - Get a page of cars. Optional query: minPower, maxPower, minPrice, maxPrice, pageNumber, pageSize, sortBy (name, pow, price), sortDir (asc, desc)
+- GET /api/cars/{id} - Get car details
+- POST /api/cars - Create new car
+- PUT /api/cars - Update existing car
+- DELETE /api/cars/{id} - Delete car
 
 ### Brands
-- GET /api/Brand - Get list of brands
-- GET /api/Brand/{id} - Get brand details
-- POST /api/Brand - Create new brand
-- PUT /api/Brand - Update existing brand
-- DELETE /api/Brand/{id} - Delete brand
+- GET /api/brands - Get list of brands
+- GET /api/brands/{id} - Get brand details
+- POST /api/brands - Create new brand
+- PUT /api/brands - Update existing brand
+- DELETE /api/brands/{id} - Delete brand
 
 ### Countries
-- GET /api/Country - Get list of countries
-- GET /api/Country/{id} - Get country details
-- POST /api/Country - Create new country
-- PUT /api/Country - Update existing country
-- DELETE /api/Country/{id} - Delete country
+- GET /api/countries - Get list of countries
+- GET /api/countries/{id} - Get country details
+- POST /api/countries - Create new country
+- PUT /api/countries - Update existing country
+- DELETE /api/countries/{id} - Delete country
 
 ## Prerequisites
 - [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)

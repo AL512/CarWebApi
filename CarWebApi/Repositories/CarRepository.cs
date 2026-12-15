@@ -1,6 +1,7 @@
 ﻿using CarWebApi.Database;
 using CarWebApi.Models.Cars;
 using CarWebApi.Repositories.Interfaces;
+using Microsoft.EntityFrameworkCore;
 
 namespace CarWebApi.Repositories
 {
@@ -16,5 +17,8 @@ namespace CarWebApi.Repositories
         public CarRepository(CarApiDbContext context) : base(context)
         {
         }
+
+        protected override IQueryable<Car> Query() =>
+            _dbSet.AsNoTracking().Include(car => car.Brand);
     }
 }

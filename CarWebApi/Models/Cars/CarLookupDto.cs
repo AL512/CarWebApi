@@ -3,7 +3,7 @@
 namespace CarWebApi.Models.Cars
 {
     /// <summary>
-    /// Элемент списка автомобиля
+    /// Элемент списка автомобилей
     /// </summary>
     public class CarLookupDto : IMapWith<Car>
     {
@@ -11,19 +11,38 @@ namespace CarWebApi.Models.Cars
         /// ИД
         /// </summary>
         public Guid Id { get; set; }
+
         /// <summary>
-        /// обозначение автомобиля
+        /// Название
         /// </summary>
-        public string Designation { get; set; }
+        public string Name { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Мощность двигателя
+        /// </summary>
+        public int Pow { get; set; }
+
+        /// <summary>
+        /// Цена
+        /// </summary>
+        public decimal Price { get; set; }
+
+        /// <summary>
+        /// Название марки
+        /// </summary>
+        public string? Brand { get; set; }
+
         /// <summary>
         /// Маппинг
         /// </summary>
-        /// <param name="profile">Профиль маппинга</param>
-        public virtual void Mapping(Profile profile)
+        public void Mapping(Profile profile)
         {
             profile.CreateMap<Car, CarLookupDto>()
                 .ForMember(carDto => carDto.Id, opt => opt.MapFrom(car => car.Id))
-                .ForMember(carDto => carDto.Designation, opt => opt.MapFrom(car => $"{car.Brand.Name} {car.Name}"));
+                .ForMember(carDto => carDto.Name, opt => opt.MapFrom(car => car.Name))
+                .ForMember(carDto => carDto.Pow, opt => opt.MapFrom(car => car.Pow))
+                .ForMember(carDto => carDto.Price, opt => opt.MapFrom(car => car.Price))
+                .ForMember(carDto => carDto.Brand, opt => opt.MapFrom(car => car.Brand != null ? car.Brand.Name : null));
         }
     }
 }

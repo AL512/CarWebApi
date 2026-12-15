@@ -10,7 +10,7 @@ namespace CarWebApi.Controllers;
 /// Контроллер для работы со странами производителям автомобилей
 /// </summary>
 [ApiController]
-[Route("api/[controller]")]
+[Route("api/countries")]
 public class CountriesController(IMapper mapper, IMediator mediator) : ControllerBase
 {
     /// <summary>

@@ -9,7 +9,7 @@ namespace CarWebApi.Controllers;
 /// Контроллер для работы с марками автомобилей
 /// </summary>
 [ApiController]
-[Route("api/[controller]")]
+[Route("api/brands")]
 public class BrandController(IMapper mapper, IMediator mediator) : ControllerBase
 {
     /// <summary>
@@ -32,7 +32,7 @@ public class BrandController(IMapper mapper, IMediator mediator) : ControllerBas
     /// <returns>Марка автомобиля</returns>
     /// <response code="200">Success</response>
     /// <response code="404">марка не найдена</response>
-    [HttpGet("id")]
+    [HttpGet("{id}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<BrandDetails>> Get(Guid id)
