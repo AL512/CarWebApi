@@ -55,7 +55,7 @@ public class BrandController(IMapper mapper, IMediator mediator) : ControllerBas
     {
         var command = mapper.Map<CreateBrandCommand>(createBrandDto);
         var brandId = await mediator.Send(command);
-        return Ok(brandId);
+        return Created($"/api/brands/{brandId}", brandId);
     }
 
     /// <summary>

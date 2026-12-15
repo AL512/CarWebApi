@@ -13,7 +13,7 @@ namespace CarWebApi.CQRS.Commands.Brands
                 Name = request.Name,
                 CountryId = request.CountryId,
                 Country = request.Country,
-                CreationDate = DateTime.Now,
+                CreationDate = DateTime.UtcNow,
                 ModifiedDate = null,
             };
             

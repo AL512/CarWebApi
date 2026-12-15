@@ -19,7 +19,7 @@ public class CreateCarCommandHandler(IUnitOfWorkCarApi unitOfWork) : IRequestHan
             Long = request.Long,
             Pow = request.Pow,
             Price = request.Price,
-            CreationDate = DateTime.Now,
+            CreationDate = DateTime.UtcNow,
             ModifiedDate = null,
         };
 

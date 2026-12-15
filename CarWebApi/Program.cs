@@ -14,7 +14,7 @@ using static CarWebApi.Extensions.StringExtensions;
 
 namespace CarWebApi;
 
-public static class Program
+public class Program
 {
     public static async Task Main(string[] args)
     {
@@ -112,7 +112,10 @@ public static class Program
                 app.UseSwaggerUI();
             }
 
-            app.UseHttpsRedirection();
+            if (!app.Environment.IsEnvironment("Testing"))
+            {
+                app.UseHttpsRedirection();
+            }
 
             app.UseAuthorization();
 
@@ -132,6 +135,17 @@ public static class Program
     }
     
     static void CopySettingFiles()
+    {
+        try
+        {
+            CopySettingFilesCore();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+        }
+    }
+
+    static void CopySettingFilesCore()
     {
         if (!File.Exists(AppSettingsCommonAppPath))
         {

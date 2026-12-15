@@ -23,7 +23,7 @@ public class UpdateCarCommandHandler(IUnitOfWorkCarApi unitOfWork) : IRequestHan
                 entity.Pow = request.Pow;
                 entity.Long = request.Long;
                 entity.Price = request.Price;
-                entity.ModifiedDate = DateTime.Now;
+                entity.ModifiedDate = DateTime.UtcNow;
                 
                 await repository.UpdateAsync(entity, cancellationToken);
                 await unitOfWork.CommitAsync(cancellationToken);
