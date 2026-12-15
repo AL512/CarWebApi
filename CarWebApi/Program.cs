@@ -34,11 +34,10 @@ public class Program
             builder.WebHost.ConfigureKestrel(options => { });
             builder.Services.AddControllers();
 
-            var dbConfig = builder.Configuration.GetSection("DatabaseConfig").Get<DatabaseConfig>();
-
-            builder.Services.AddDbContext<CarApiDbContext>(options =>
+            builder.Services.AddDbContext<CarApiDbContext>((serviceProvider, options) =>
             {
-                var connectionStr = dbConfig?.PostgreSQLConnection;
+                var configuration = serviceProvider.GetRequiredService<IConfiguration>();
+                var connectionStr = configuration.GetSection("DatabaseConfig")["PostgreSQLConnection"];
                 options.UseNpgsql(connectionStr);
             });
 
