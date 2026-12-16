@@ -54,6 +54,20 @@ REST API for a catalog of cars, brands, and countries of origin. .NET 10, Postgr
 - `GET /health/live` — the process is up
 - `GET /health/ready` — the database accepts connections
 
+## Authentication
+
+The running API does not check a token. [ADR 0006](docs/adr/0006-jwt-bearer.md): `feat/auth` will require `Authorization: Bearer` on `GET`, `POST`, `PUT`, and `DELETE` for `/api/cars`, `/api/brands`, and `/api/countries`. A missing or invalid token returns 401. `GET /health/live` and `GET /health/ready` stay open.
+
+The signing key and token lifetime come from the environment, the same way the database password does. There are no user accounts, roles, or refresh tokens: the API checks one shared secret. Swagger in Development accepts that token.
+
+## Observability
+
+The running API logs with NLog to the console and a file. [ADR 0007](docs/adr/0007-otel-collector.md): `chore/observability` will export traces, metrics, and logs in one OTLP stream to an OpenTelemetry Collector. The endpoint is `OTEL_EXPORTER_OTLP_ENDPOINT`. The process does not learn the addresses of Tempo, Loki, or Prometheus.
+
+The collector writes traces to Tempo, logs to Loki, and exposes metrics to Prometheus. Grafana links a metric, a trace, and a log by `traceId`. Alertmanager receives alerts only from Prometheus: `/health/ready` is down, the share of 5xx responses grows, or the database is unreachable.
+
+NLog stays a local file and the console. `dotnet test` does not start the collector stack.
+
 ## Prerequisites
 
 - [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
