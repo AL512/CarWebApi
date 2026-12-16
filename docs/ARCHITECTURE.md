@@ -26,4 +26,18 @@ API ссылается на Application и Infrastructure. Infrastructure ссы
 
 Поведение проверяют `tests/CarWebApi.Tests`: `WebApplicationFactory` и Testcontainers PostgreSQL 16. CI (`.github/workflows/ci.yml`) делает restore, сборку Release и `dotnet test`.
 
-Аутентификации нет.
+Аутентификации нет: `UseAuthorization` не привязан к схеме. Логи пишет NLog в консоль и файл. Таргет Elasticsearch в `nlog.config` закомментирован. Метрик и трасс нет.
+
+## Аутентификация
+
+Ветка `feat/auth` закрывает каталог JWT Bearer ([0006](adr/0006-jwt-bearer.md)). `GET`, `POST`, `PUT` и `DELETE` на `/api/cars`, `/api/brands` и `/api/countries` требуют заголовок `Authorization: Bearer`. Запрос без токена или с неверной подписью получает 401. `GET /health/live` и `GET /health/ready` остаются без токена: это проверка процесса, не метод каталога.
+
+Секрет подписи и срок токена приходят из окружения, не из `appsettings.json`. Учёток, ролей и refresh-токена нет: API проверяет подпись одного секрета. Swagger в Development принимает этот токен.
+
+## Наблюдаемость
+
+Ветка `chore/observability` отправляет сигналы одним потоком OTLP в OpenTelemetry Collector ([0007](adr/0007-otel-collector.md)). Адрес коллектора — `OTEL_EXPORTER_OTLP_ENDPOINT`. Процесс не знает адресов Tempo, Loki и Prometheus.
+
+В API — трассы ASP.NET Core и `HttpClient`, метрики рантайма и HTTP, логи `ILogger`. Коллектор кладёт трассы в Tempo, логи в Loki и отдаёт метрики Prometheus. Grafana связывает метрику, трассу и лог по `traceId`. Alertmanager получает алерты только от Prometheus: `/health/ready` не отвечает, растёт доля ответов 5xx, база недоступна.
+
+NLog остаётся локальным файлом и консолью. Закомментированный таргет Elasticsearch не используется. `dotnet test` стек коллектора не поднимает.
