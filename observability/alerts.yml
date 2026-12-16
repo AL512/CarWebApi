@@ -1,0 +1,31 @@
+groups:
+  - name: carwebapi
+    rules:
+      - alert: HealthReadyDown
+        expr: sum(rate(httpcheck_error{http_url="http://carwebapi:5050/health/ready"}[2m])) > 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: /health/ready не отвечает
+
+      - alert: Http5xxShareHigh
+        expr: |
+          (
+            sum(rate(http_server_request_duration_seconds_count{http_response_status_code=~"5..", http_route!~"/health.*"}[5m]))
+            /
+            clamp_min(sum(rate(http_server_request_duration_seconds_count{http_route!~"/health.*"}[5m])), 1e-9)
+          ) > 0.05
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: Растёт доля ответов 5xx
+
+      - alert: DatabaseUnreachable
+        expr: sum(httpcheck_status{http_url="http://carwebapi:5050/health/ready", http_status_class="5xx"}) == 1
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: База недоступна

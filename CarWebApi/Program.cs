@@ -5,6 +5,7 @@ using CarWebApi.CQRS.Queries.Cars;
 using CarWebApi.Infrastructure;
 using CarWebApi.Mappings;
 using CarWebApi.Meddleware;
+using CarWebApi.Telemetry;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using FluentValidation;
@@ -32,6 +33,7 @@ public class Program
             builder.Host.UseNLog();
 
             builder.Configuration.AddEnvironmentVariables();
+            builder.AddCatalogOpenTelemetry();
 
             builder.WebHost.ConfigureKestrel(options => { });
             builder.Services.AddControllers();
