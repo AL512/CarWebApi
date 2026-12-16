@@ -17,5 +17,6 @@
 | `chore/runtime` | Флаг миграций, health, секреты из окружения, Postgres 16 | 0005 |
 | `docs/architecture-current` | В `ARCHITECTURE.md` остаётся описание, совпадающее с кодом | — |
 | `docs/auth-observability` | Аутентификация и наблюдаемость в `ARCHITECTURE.md` и `README.md` | — |
-| `feat/auth` | JWT на `POST`, `PUT` и `DELETE`; чтение каталога и `/health` без токена | — |
+| `feat/auth` | JWT на `GET`, `POST`, `PUT` и `DELETE`; `/health` без токена | — |
 | `chore/observability` | OpenTelemetry в коллектор: Tempo, Loki, Prometheus, Alertmanager, Grafana | — |
+| `docs/final-current` | В итоговых документах остаётся описание, совпадающее с кодом | — |
