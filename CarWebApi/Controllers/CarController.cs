@@ -4,6 +4,7 @@ using CarWebApi.CQRS.Queries.Cars;
 using CarWebApi.Models.Cars;
 using CarWebApi.Requests;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CarWebApi.Controllers;
@@ -11,6 +12,7 @@ namespace CarWebApi.Controllers;
 /// <summary>
 /// Контроллер для работы с автомобилями
 /// </summary>
+[Authorize]
 [ApiController]
 [Route("api/cars")]
 public class CarController(IMapper mapper, IMediator mediator) : ControllerBase

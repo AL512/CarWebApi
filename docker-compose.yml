@@ -7,6 +7,8 @@
       - ASPNETCORE_ENVIRONMENT=Development
       - Database__ApplyMigrations=true
       - DatabaseConfig__PostgreSQLConnection=Host=db;Port=5432;Database=CarWebApi;Username=postgres;Password=123
+      - Jwt__SigningKey=dev-only-jwt-signing-key-32bytes
+      - Jwt__Lifetime=01:00:00
       - Kestrel__Endpoints__HTTP__Url=http://0.0.0.0:5050
       - Kestrel__Endpoints__HTTPS__Url=https://0.0.0.0:7050
       - ASPNETCORE_Kestrel__Certificates__Default__Path=/https/aspnetapp.pfx

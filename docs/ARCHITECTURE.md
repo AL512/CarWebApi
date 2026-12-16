@@ -26,13 +26,13 @@ API ссылается на Application и Infrastructure. Infrastructure ссы
 
 Поведение проверяют `tests/CarWebApi.Tests`: `WebApplicationFactory` и Testcontainers PostgreSQL 16. CI (`.github/workflows/ci.yml`) делает restore, сборку Release и `dotnet test`.
 
-Аутентификации нет: `UseAuthorization` не привязан к схеме. Логи пишет NLog в консоль и файл. Таргет Elasticsearch в `nlog.config` закомментирован. Метрик и трасс нет.
+Каталог закрыт JWT Bearer. Логи пишет NLog в консоль и файл. Таргет Elasticsearch в `nlog.config` закомментирован. Метрик и трасс нет.
 
 ## Аутентификация
 
-Ветка `feat/auth` закрывает каталог JWT Bearer ([0006](adr/0006-jwt-bearer.md)). `GET`, `POST`, `PUT` и `DELETE` на `/api/cars`, `/api/brands` и `/api/countries` требуют заголовок `Authorization: Bearer`. Запрос без токена или с неверной подписью получает 401. `GET /health/live` и `GET /health/ready` остаются без токена: это проверка процесса, не метод каталога.
+`GET`, `POST`, `PUT` и `DELETE` на `/api/cars`, `/api/brands` и `/api/countries` требуют `Authorization: Bearer` ([0006](adr/0006-jwt-bearer.md)). Нет токена или подпись неверна — 401. Токен — JWT HS256 с `iat` и `exp`. Разница `exp` и `iat` не больше срока из окружения. `GET /health/live` и `GET /health/ready` без токена.
 
-Секрет подписи и срок токена приходят из окружения, не из `appsettings.json`. Учёток, ролей и refresh-токена нет: API проверяет подпись одного секрета. Swagger в Development принимает этот токен.
+Секрет подписи — `Jwt__SigningKey`, не короче 32 байт. Срок — `Jwt__Lifetime`, TimeSpan. Оба приходят из окружения, в `appsettings.json` их нет. Учёток, ролей и refresh-токена нет. В Development `GET /auth/token` без токена возвращает демонстрационный JWT на этот срок. Вне Development метод не регистрируется. Swagger принимает токен из этого ответа. Отдельного входа в API нет.
 
 ## Наблюдаемость
 
