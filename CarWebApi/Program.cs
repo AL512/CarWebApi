@@ -66,8 +66,9 @@ public class Program
                     Type = SecuritySchemeType.Http,
                     Scheme = "bearer",
                     BearerFormat = "JWT",
-                    Description = "JWT HS256. Claims iat и exp, подпись секретом из окружения."
+                    Description = "JWT HS256 из GET /auth/token. Вставьте токен без слова Bearer."
                 });
+                options.OperationFilter<AnonymousSecurityOperationFilter>();
                 options.AddSecurityRequirement(new OpenApiSecurityRequirement
                 {
                     {
@@ -132,7 +133,8 @@ public class Program
             if (!app.Environment.IsEnvironment("Testing"))
             {
                 app.UseWhen(
-                    context => !context.Request.Path.StartsWithSegments("/health"),
+                    context => !context.Request.Path.StartsWithSegments("/health")
+                        && !context.Request.Path.StartsWithSegments("/auth"),
                     branch => branch.UseHttpsRedirection());
             }
 
@@ -149,6 +151,15 @@ public class Program
                 Predicate = check => check.Tags.Contains("ready")
             });
             app.MapGet("/", () => Results.Redirect("/swagger/index.html"));
+            if (app.Environment.IsDevelopment())
+            {
+                app.MapGet("/auth/token", (CatalogJwtOptions jwt) =>
+                        Results.Text(DemoJwt.Create(jwt.SigningKey, jwt.Lifetime), "text/plain"))
+                    .AllowAnonymous()
+                    .WithName("DemoToken")
+                    .WithTags("Auth")
+                    .WithSummary("Демонстрационный JWT для Development");
+            }
             app.Run();
         }
         catch (Exception ex)

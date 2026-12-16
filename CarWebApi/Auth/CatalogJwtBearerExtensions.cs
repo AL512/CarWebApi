@@ -25,6 +25,7 @@ public static class CatalogJwtBearerExtensions
         }
 
         var signingKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(signingKeyText));
+        services.AddSingleton(new CatalogJwtOptions(signingKeyText, lifetime));
 
         services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             .AddJwtBearer(options =>

@@ -58,7 +58,9 @@ REST API каталога автомобилей, брендов и стран �
 
 [ADR 0006](docs/adr/0006-jwt-bearer.md): `GET`, `POST`, `PUT` и `DELETE` для `/api/cars`, `/api/brands` и `/api/countries` требуют `Authorization: Bearer`. Нет токена или подпись неверна — 401. `GET /health/live` и `GET /health/ready` остаются открытыми.
 
-Токен — JWT HS256 с claims `iat` и `exp`. Разница `exp` и `iat` не больше `Jwt__Lifetime`. Секрет — `Jwt__SigningKey`, не короче 32 байт. Оба значения приходят из окружения, в `appsettings.json` их нет. Учётных записей, ролей и refresh token нет. Swagger в Development принимает токен. Отдельного входа в API нет.
+Токен — JWT HS256 с claims `iat` и `exp`. Разница `exp` и `iat` не больше `Jwt__Lifetime`. Секрет — `Jwt__SigningKey`, не короче 32 байт. Оба значения приходят из окружения, в `appsettings.json` их нет. Учётных записей, ролей и refresh token нет.
+
+В Development `GET /auth/token` без токена возвращает демонстрационный JWT. В Swagger вызовите его и вставьте тело ответа в Authorize, без слова `Bearer`. Вне Development метод не регистрируется. Отдельного входа в API нет.
 
 ## Наблюдаемость
 

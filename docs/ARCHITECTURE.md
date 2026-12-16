@@ -32,7 +32,7 @@ API ссылается на Application и Infrastructure. Infrastructure ссы
 
 `GET`, `POST`, `PUT` и `DELETE` на `/api/cars`, `/api/brands` и `/api/countries` требуют `Authorization: Bearer` ([0006](adr/0006-jwt-bearer.md)). Нет токена или подпись неверна — 401. Токен — JWT HS256 с `iat` и `exp`. Разница `exp` и `iat` не больше срока из окружения. `GET /health/live` и `GET /health/ready` без токена.
 
-Секрет подписи — `Jwt__SigningKey`, не короче 32 байт. Срок — `Jwt__Lifetime`, TimeSpan. Оба приходят из окружения, в `appsettings.json` их нет. Учёток, ролей и refresh-токена нет. Swagger в Development принимает токен. Отдельного входа в API нет.
+Секрет подписи — `Jwt__SigningKey`, не короче 32 байт. Срок — `Jwt__Lifetime`, TimeSpan. Оба приходят из окружения, в `appsettings.json` их нет. Учёток, ролей и refresh-токена нет. В Development `GET /auth/token` без токена возвращает демонстрационный JWT на этот срок. Вне Development метод не регистрируется. Swagger принимает токен из этого ответа. Отдельного входа в API нет.
 
 ## Наблюдаемость
 
