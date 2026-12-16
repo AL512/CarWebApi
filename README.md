@@ -64,11 +64,9 @@ REST API каталога автомобилей, брендов и стран �
 
 ## Наблюдаемость
 
-Работающий API пишет логи через NLog в консоль и файл. [ADR 0007](docs/adr/0007-otel-collector.md): `chore/observability` будет экспортировать traces, metrics и logs одним потоком OTLP в OpenTelemetry Collector. Адрес — `OTEL_EXPORTER_OTLP_ENDPOINT`. Процесс не знает адресов Tempo, Loki и Prometheus.
+NLog по-прежнему пишет в консоль и файл. [ADR 0007](docs/adr/0007-otel-collector.md): если задан `OTEL_EXPORTER_OTLP_ENDPOINT`, API экспортирует traces, metrics и logs `ILogger` одним потоком OTLP в OpenTelemetry Collector. Процесс не знает адресов Tempo, Loki и Prometheus. Без переменной экспорт выключен, `dotnet test` коллектор не поднимает.
 
-Collector пишет traces в Tempo, logs в Loki и отдаёт metrics в Prometheus. Grafana связывает metric, trace и log по `traceId`. Alertmanager получает алерты только от Prometheus: `/health/ready` не отвечает, растёт доля ответов 5xx или база недоступна.
-
-NLog остаётся локальным файлом и консолью. `dotnet test` стек collector не поднимает.
+Compose задаёт endpoint и поднимает Collector, Tempo, Loki, Prometheus, Alertmanager и Grafana. Collector опрашивает `GET /health/ready`. Grafana связывает metric, trace и log по `traceId`. Дашборды лежат в папке CarWebApi: HTTP, health и logs. Alertmanager получает алерты только от Prometheus: `/health/ready` не отвечает, растёт доля ответов 5xx, база недоступна.
 
 ## Что нужно
 
@@ -104,6 +102,9 @@ Compose собирает образ API, стартует `postgres:16`, при�
 - HTTP: http://localhost:5050
 - HTTPS: https://localhost:7050
 - Swagger: https://localhost:7050/swagger
+- Grafana: http://localhost:3000 (`admin` / `admin`)
+- Prometheus: http://localhost:9090
+- Alertmanager: http://localhost:9093
 
 Один раз доверить локальный HTTPS-сертификат:
 
@@ -121,6 +122,7 @@ CarWebApi.Application/      handlers, validators и models MediatR, интерф
 CarWebApi.Infrastructure/   EF Core, миграция, реализации repository
 tests/CarWebApi.Tests/      WebApplicationFactory и Testcontainers
 docs/                       Архитектура и ADR
+observability/              Collector, Prometheus, Grafana и дашборды
 docker-compose.yml
 ```
 

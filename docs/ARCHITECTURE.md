@@ -26,7 +26,7 @@ API ссылается на Application и Infrastructure. Infrastructure ссы
 
 Поведение проверяют `tests/CarWebApi.Tests`: `WebApplicationFactory` и Testcontainers PostgreSQL 16. CI (`.github/workflows/ci.yml`) делает restore, сборку Release и `dotnet test`.
 
-Каталог закрыт JWT Bearer. Логи пишет NLog в консоль и файл. Таргет Elasticsearch в `nlog.config` закомментирован. Метрик и трасс нет.
+Каталог закрыт JWT Bearer. Логи пишет NLog в консоль и файл. Таргет Elasticsearch в `nlog.config` закомментирован. Если задан `OTEL_EXPORTER_OTLP_ENDPOINT`, тот же процесс шлёт трассы, метрики и логи `ILogger` в коллектор.
 
 ## Аутентификация
 
@@ -36,8 +36,8 @@ API ссылается на Application и Infrastructure. Infrastructure ссы
 
 ## Наблюдаемость
 
-Ветка `chore/observability` отправляет сигналы одним потоком OTLP в OpenTelemetry Collector ([0007](adr/0007-otel-collector.md)). Адрес коллектора — `OTEL_EXPORTER_OTLP_ENDPOINT`. Процесс не знает адресов Tempo, Loki и Prometheus.
+Если задан `OTEL_EXPORTER_OTLP_ENDPOINT`, API шлёт один поток OTLP в OpenTelemetry Collector ([0007](adr/0007-otel-collector.md)). Процесс не знает адресов Tempo, Loki и Prometheus. Без переменной экспорт не включается: локальный `dotnet run` и `dotnet test` коллектор не требуют.
 
-В API — трассы ASP.NET Core и `HttpClient`, метрики рантайма и HTTP, логи `ILogger`. Коллектор кладёт трассы в Tempo, логи в Loki и отдаёт метрики Prometheus. Grafana связывает метрику, трассу и лог по `traceId`. Alertmanager получает алерты только от Prometheus: `/health/ready` не отвечает, растёт доля ответов 5xx, база недоступна.
+В потоке — трассы ASP.NET Core и `HttpClient`, метрики рантайма и HTTP, логи `ILogger`. Коллектор кладёт трассы в Tempo, логи в Loki и отдаёт метрики Prometheus. Сам коллектор опрашивает `GET /health/ready`. Grafana связывает метрику, трассу и лог по `traceId`. Дашборды: HTTP, health, логи. Alertmanager получает алерты только от Prometheus: `/health/ready` не отвечает, растёт доля ответов 5xx, база недоступна.
 
-NLog остаётся локальным файлом и консолью. Закомментированный таргет Elasticsearch не используется. `dotnet test` стек коллектора не поднимает.
+NLog остаётся локальным файлом и консолью. Закомментированный таргет Elasticsearch не используется.
