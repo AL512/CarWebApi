@@ -1,4 +1,5 @@
 using CarWebApi;
+using CarWebApi.Auth;
 using CarWebApi.Behaviors;
 using CarWebApi.CQRS.Queries.Cars;
 using CarWebApi.Infrastructure;
@@ -59,7 +60,31 @@ public class Program
                 var xmlFile = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
                 var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
                 options.IncludeXmlComments(xmlPath);
+
+                options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+                {
+                    Type = SecuritySchemeType.Http,
+                    Scheme = "bearer",
+                    BearerFormat = "JWT",
+                    Description = "JWT HS256. Claims iat и exp, подпись секретом из окружения."
+                });
+                options.AddSecurityRequirement(new OpenApiSecurityRequirement
+                {
+                    {
+                        new OpenApiSecurityScheme
+                        {
+                            Reference = new OpenApiReference
+                            {
+                                Type = ReferenceType.SecurityScheme,
+                                Id = "Bearer"
+                            }
+                        },
+                        new List<string>()
+                    }
+                });
             });
+
+            builder.Services.AddCatalogJwtBearer(builder.Configuration);
 
             builder.Services.AddMediatR(cfg =>
             {
@@ -111,6 +136,7 @@ public class Program
                     branch => branch.UseHttpsRedirection());
             }
 
+            app.UseAuthentication();
             app.UseAuthorization();
 
             app.MapControllers();

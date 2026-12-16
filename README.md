@@ -4,7 +4,7 @@ REST API каталога автомобилей, брендов и стран �
 
 ## Возможности
 
-- CRUD для автомобилей, брендов и стран
+- CRUD для автомобилей, брендов и стран. Методы каталога требуют JWT Bearer, `/health` — нет
 - Один список автомобилей: `GET /api/cars` с фильтром, сортировкой и страницей
 - Problem Details для ошибок валидации, not-found и неожиданных ошибок
 - `GET /health/live` и `GET /health/ready`
@@ -56,9 +56,9 @@ REST API каталога автомобилей, брендов и стран �
 
 ## Аутентификация
 
-Работающий API токен не проверяет. [ADR 0006](docs/adr/0006-jwt-bearer.md): `feat/auth` потребует `Authorization: Bearer` на `GET`, `POST`, `PUT` и `DELETE` для `/api/cars`, `/api/brands` и `/api/countries`. Нет токена или подпись неверна — 401. `GET /health/live` и `GET /health/ready` остаются открытыми.
+[ADR 0006](docs/adr/0006-jwt-bearer.md): `GET`, `POST`, `PUT` и `DELETE` для `/api/cars`, `/api/brands` и `/api/countries` требуют `Authorization: Bearer`. Нет токена или подпись неверна — 401. `GET /health/live` и `GET /health/ready` остаются открытыми.
 
-Ключ подписи и срок токена приходят из окружения, как и пароль базы. Учётных записей, ролей и refresh token нет: API проверяет один общий секрет. Swagger в Development принимает этот токен.
+Токен — JWT HS256 с claims `iat` и `exp`. Разница `exp` и `iat` не больше `Jwt__Lifetime`. Секрет — `Jwt__SigningKey`, не короче 32 байт. Оба значения приходят из окружения, в `appsettings.json` их нет. Учётных записей, ролей и refresh token нет. Swagger в Development принимает токен. Отдельного входа в API нет.
 
 ## Наблюдаемость
 
@@ -86,6 +86,8 @@ cd CarWebApi
 2. Задать строку подключения. В `appsettings.json` есть host, database и user, пароля нет. Пароль приходит из переменной окружения `DatabaseConfig__PostgreSQLConnection`.
 
 Launch profile `CarWebApi` в `CarWebApi/Properties/launchSettings.json` уже задаёт эту переменную для локального Postgres (`Password=123`). Docker Compose задаёт ту же переменную сервису `db` и включает `Database__ApplyMigrations`.
+
+Тот же profile и Compose задают `Jwt__SigningKey` и `Jwt__Lifetime` (`01:00:00`). Без них процесс не стартует.
 
 3. Запустить через Docker Compose
 

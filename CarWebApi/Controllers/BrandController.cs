@@ -3,6 +3,7 @@ using CarWebApi.CQRS.Commands.Brands;
 using CarWebApi.CQRS.Queries.Brands;
 using CarWebApi.Models.Brands;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CarWebApi.Controllers;
@@ -10,6 +11,7 @@ namespace CarWebApi.Controllers;
 /// <summary>
 /// Контроллер для работы с марками автомобилей
 /// </summary>
+[Authorize]
 [ApiController]
 [Route("api/brands")]
 public class BrandController(IMapper mapper, IMediator mediator) : ControllerBase

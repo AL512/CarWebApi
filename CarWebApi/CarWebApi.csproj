@@ -20,6 +20,7 @@
     <PackageReference Include="AutoMapper" />
     <PackageReference Include="FluentValidation.AspNetCore" />
     <PackageReference Include="MediatR" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
     <PackageReference Include="NLog" />
     <PackageReference Include="NLog.Targets.AtomicFile" />
     <PackageReference Include="NLog.Targets.ElasticSearch" />

@@ -1,3 +1,4 @@
+using System.Net.Http.Headers;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Testcontainers.PostgreSql;
 
@@ -7,6 +8,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
     private const string ConnectionStringVariable = "DatabaseConfig__PostgreSQLConnection";
     private const string ApplyMigrationsVariable = "Database__ApplyMigrations";
+    private const string SigningKeyVariable = "Jwt__SigningKey";
+    private const string LifetimeVariable = "Jwt__Lifetime";
 
     private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:16").Build();
 
@@ -17,6 +20,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         await _postgres.StartAsync();
         Environment.SetEnvironmentVariable(ConnectionStringVariable, _postgres.GetConnectionString());
         Environment.SetEnvironmentVariable(ApplyMigrationsVariable, "true");
+        Environment.SetEnvironmentVariable(SigningKeyVariable, TestJwt.SigningKey);
+        Environment.SetEnvironmentVariable(LifetimeVariable, TestJwt.Lifetime.ToString("c", System.Globalization.CultureInfo.InvariantCulture));
     }
 
     public override async ValueTask DisposeAsync()
@@ -28,6 +33,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
         Environment.SetEnvironmentVariable(ConnectionStringVariable, null);
         Environment.SetEnvironmentVariable(ApplyMigrationsVariable, null);
+        Environment.SetEnvironmentVariable(SigningKeyVariable, null);
+        Environment.SetEnvironmentVariable(LifetimeVariable, null);
         await _postgres.DisposeAsync();
         await base.DisposeAsync();
     }
@@ -42,8 +49,17 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
             config.AddInMemoryCollection(new Dictionary<string, string?>
             {
                 ["DatabaseConfig:PostgreSQLConnection"] = _postgres.GetConnectionString(),
-                ["Database:ApplyMigrations"] = "true"
+                ["Database:ApplyMigrations"] = "true",
+                ["Jwt:SigningKey"] = TestJwt.SigningKey,
+                ["Jwt:Lifetime"] = TestJwt.Lifetime.ToString("c", System.Globalization.CultureInfo.InvariantCulture)
             });
         });
+    }
+
+    protected override void ConfigureClient(HttpClient client)
+    {
+        base.ConfigureClient(client);
+        client.DefaultRequestHeaders.Authorization =
+            new AuthenticationHeaderValue("Bearer", TestJwt.Create());
     }
 }

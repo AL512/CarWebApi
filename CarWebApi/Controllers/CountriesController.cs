@@ -4,6 +4,7 @@ using CarWebApi.CQRS.Queries.Countries;
 using CarWebApi.Models.Countries;
 using CarWebApi.Queries.Countries;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CarWebApi.Controllers;
@@ -11,6 +12,7 @@ namespace CarWebApi.Controllers;
 /// <summary>
 /// Контроллер для работы со странами производителям автомобилей
 /// </summary>
+[Authorize]
 [ApiController]
 [Route("api/countries")]
 public class CountriesController(IMapper mapper, IMediator mediator) : ControllerBase
