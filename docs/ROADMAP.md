@@ -2,7 +2,7 @@
 
 Ветки отрезаются от `main` по порядку. Следующая начинается после мержа предыдущей. ADR 0001–0005 уже приняты и в этих PR не переписываются. Новый номер появляется только если решение меняется: тогда следующая запись ссылается на старую, а у старой статус становится `superseded`.
 
-Контракт HTTP меняет только ветка `feat/cars-list-query`. Остальные либо не трогают маршруты, либо сохраняют поведение, которое уже покрыто тестами.
+Контракт HTTP меняют `feat/cars-list-query` и `feat/auth`. Остальные либо не трогают маршруты, либо сохраняют поведение, которое уже покрыто тестами.
 
 | Ветка | Что делает | ADR |
 |---|---|---|
@@ -16,3 +16,6 @@
 | `refactor/persistence` | Явные репозитории вместо generic repository и unit of work | — |
 | `chore/runtime` | Флаг миграций, health, секреты из окружения, Postgres 16 | 0005 |
 | `docs/architecture-current` | В `ARCHITECTURE.md` остаётся описание, совпадающее с кодом | — |
+| `docs/auth-observability` | Аутентификация и наблюдаемость в `ARCHITECTURE.md` и `README.md` | — |
+| `feat/auth` | JWT на `POST`, `PUT` и `DELETE`; чтение каталога и `/health` без токена | — |
+| `chore/observability` | OpenTelemetry в коллектор: Tempo, Loki, Prometheus, Alertmanager, Grafana | — |
