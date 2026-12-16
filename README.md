@@ -1,37 +1,37 @@
 # Car Management API
 
-REST API for a catalog of cars, brands, and countries of origin. .NET 10, PostgreSQL 16, EF Core 10. Scenarios run through MediatR. The layout of the three projects is described in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+REST API каталога автомобилей, брендов и стран происхождения. .NET 10, PostgreSQL 16, EF Core 10. Сценарии идут через MediatR. Раскладка трёх проектов описана в [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-## Features
+## Возможности
 
-- CRUD for cars, brands, and countries
-- One car list: `GET /api/cars` with filter, sort, and page
-- Problem Details for validation, not-found, and unexpected errors
-- `GET /health/live` and `GET /health/ready`
-- Swagger UI in Development
-- Docker Compose with PostgreSQL 16
-- API tests on Testcontainers
+- CRUD для автомобилей, брендов и стран
+- Один список автомобилей: `GET /api/cars` с фильтром, сортировкой и страницей
+- Problem Details для ошибок валидации, not-found и неожиданных ошибок
+- `GET /health/live` и `GET /health/ready`
+- Swagger UI в Development
+- Docker Compose с PostgreSQL 16
+- Тесты API на Testcontainers
 
-## Technology stack
+## Стек
 
-| Component | Technology |
+| Компонент | Технология |
 |---|---|
 | Runtime | .NET 10 |
 | Database | PostgreSQL 16 |
 | ORM | Entity Framework Core 10 |
-| API docs | Swagger |
-| Containers | Docker Compose |
+| Документация API | Swagger |
+| Контейнеры | Docker Compose |
 | Web server | Kestrel |
 
 ## API
 
 ### Cars
 
-- `GET /api/cars` — page of cars. Optional query: `minPower`, `maxPower`, `minPrice`, `maxPrice`, `pageNumber`, `pageSize`, `sortBy` (`name`, `pow`, `price`), `sortDir` (`asc`, `desc`)
-- `GET /api/cars/{id}` — car details
-- `POST /api/cars` — create, returns 201 and the id
-- `PUT /api/cars` — update
-- `DELETE /api/cars/{id}` — delete
+- `GET /api/cars` — страница автомобилей. Необязательный query: `minPower`, `maxPower`, `minPrice`, `maxPrice`, `pageNumber`, `pageSize`, `sortBy` (`name`, `pow`, `price`), `sortDir` (`asc`, `desc`)
+- `GET /api/cars/{id}` — карточка автомобиля
+- `POST /api/cars` — создание, ответ 201 и id
+- `PUT /api/cars` — изменение
+- `DELETE /api/cars/{id}` — удаление
 
 ### Brands
 
@@ -51,79 +51,79 @@ REST API for a catalog of cars, brands, and countries of origin. .NET 10, Postgr
 
 ### Health
 
-- `GET /health/live` — the process is up
-- `GET /health/ready` — the database accepts connections
+- `GET /health/live` — процесс жив
+- `GET /health/ready` — база принимает подключения
 
-## Authentication
+## Аутентификация
 
-The running API does not check a token. [ADR 0006](docs/adr/0006-jwt-bearer.md): `feat/auth` will require `Authorization: Bearer` on `GET`, `POST`, `PUT`, and `DELETE` for `/api/cars`, `/api/brands`, and `/api/countries`. A missing or invalid token returns 401. `GET /health/live` and `GET /health/ready` stay open.
+Работающий API токен не проверяет. [ADR 0006](docs/adr/0006-jwt-bearer.md): `feat/auth` потребует `Authorization: Bearer` на `GET`, `POST`, `PUT` и `DELETE` для `/api/cars`, `/api/brands` и `/api/countries`. Нет токена или подпись неверна — 401. `GET /health/live` и `GET /health/ready` остаются открытыми.
 
-The signing key and token lifetime come from the environment, the same way the database password does. There are no user accounts, roles, or refresh tokens: the API checks one shared secret. Swagger in Development accepts that token.
+Ключ подписи и срок токена приходят из окружения, как и пароль базы. Учётных записей, ролей и refresh token нет: API проверяет один общий секрет. Swagger в Development принимает этот токен.
 
-## Observability
+## Наблюдаемость
 
-The running API logs with NLog to the console and a file. [ADR 0007](docs/adr/0007-otel-collector.md): `chore/observability` will export traces, metrics, and logs in one OTLP stream to an OpenTelemetry Collector. The endpoint is `OTEL_EXPORTER_OTLP_ENDPOINT`. The process does not learn the addresses of Tempo, Loki, or Prometheus.
+Работающий API пишет логи через NLog в консоль и файл. [ADR 0007](docs/adr/0007-otel-collector.md): `chore/observability` будет экспортировать traces, metrics и logs одним потоком OTLP в OpenTelemetry Collector. Адрес — `OTEL_EXPORTER_OTLP_ENDPOINT`. Процесс не знает адресов Tempo, Loki и Prometheus.
 
-The collector writes traces to Tempo, logs to Loki, and exposes metrics to Prometheus. Grafana links a metric, a trace, and a log by `traceId`. Alertmanager receives alerts only from Prometheus: `/health/ready` is down, the share of 5xx responses grows, or the database is unreachable.
+Collector пишет traces в Tempo, logs в Loki и отдаёт metrics в Prometheus. Grafana связывает metric, trace и log по `traceId`. Alertmanager получает алерты только от Prometheus: `/health/ready` не отвечает, растёт доля ответов 5xx или база недоступна.
 
-NLog stays a local file and the console. `dotnet test` does not start the collector stack.
+NLog остаётся локальным файлом и консолью. `dotnet test` стек collector не поднимает.
 
-## Prerequisites
+## Что нужно
 
 - [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
-- [Docker Desktop](https://www.docker.com/products/docker-desktop) for Compose and for `dotnet test`
-- PostgreSQL 16, if you run the API against a database on the host
+- [Docker Desktop](https://www.docker.com/products/docker-desktop) для Compose и для `dotnet test`
+- PostgreSQL 16, если API запускается к базе на хосте
 
-## Getting started
+## Запуск
 
-1. Clone the repository
+1. Клонировать репозиторий
 
 ```bash
 git clone https://github.com/AL512/CarWebApi.git
 cd CarWebApi
 ```
 
-2. Supply the connection string. `appsettings.json` has the host, database, and user, and no password. The password comes from the environment variable `DatabaseConfig__PostgreSQLConnection`.
+2. Задать строку подключения. В `appsettings.json` есть host, database и user, пароля нет. Пароль приходит из переменной окружения `DatabaseConfig__PostgreSQLConnection`.
 
-The `CarWebApi` launch profile in `CarWebApi/Properties/launchSettings.json` already sets that variable for a local Postgres (`Password=123`). Docker Compose sets the same variable for the `db` service and turns on `Database__ApplyMigrations`.
+Launch profile `CarWebApi` в `CarWebApi/Properties/launchSettings.json` уже задаёт эту переменную для локального Postgres (`Password=123`). Docker Compose задаёт ту же переменную сервису `db` и включает `Database__ApplyMigrations`.
 
-3. Run with Docker Compose
+3. Запустить через Docker Compose
 
 ```bash
 docker compose up --build
 ```
 
-Compose builds the API image, starts `postgres:16`, applies the migration, and seeds the catalog when the countries table is empty.
+Compose собирает образ API, стартует `postgres:16`, применяет миграцию и заполняет каталог, когда таблица стран пуста.
 
-4. Open the API
+4. Открыть API
 
 - HTTP: http://localhost:5050
 - HTTPS: https://localhost:7050
 - Swagger: https://localhost:7050/swagger
 
-Trust the local HTTPS certificate once:
+Один раз доверить локальный HTTPS-сертификат:
 
 ```bash
 dotnet dev-certs https --trust
 ```
 
-Migrations run on startup only when `Database:ApplyMigrations` is `true`. The value in `appsettings.json` is `false`. Compose and the test host set it to `true`. A failed migration is logged and stops the process.
+Миграция при старте выполняется только когда `Database:ApplyMigrations` равен `true`. В `appsettings.json` значение `false`. Compose и тестовый хост ставят `true`. Неудачная миграция пишется в лог и останавливает процесс.
 
-## Layout
+## Состав
 
 ```text
 CarWebApi/                  HTTP host: controllers, middleware, Swagger
-CarWebApi.Application/      MediatR handlers, validators, models, repository interfaces
-CarWebApi.Infrastructure/   EF Core, migration, repository implementations
-tests/CarWebApi.Tests/      WebApplicationFactory and Testcontainers
-docs/                       Architecture and ADRs
+CarWebApi.Application/      handlers, validators и models MediatR, интерфейсы repository
+CarWebApi.Infrastructure/   EF Core, миграция, реализации repository
+tests/CarWebApi.Tests/      WebApplicationFactory и Testcontainers
+docs/                       Архитектура и ADR
 docker-compose.yml
 ```
 
-## License
+## Лицензия
 
 MIT License.
 
-## Contact
+## Контакт
 
-AL512@mail.ru
+job@ya-belokrylov.ru
